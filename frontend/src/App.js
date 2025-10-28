@@ -113,7 +113,12 @@ const LoginPage = ({ onLogin }) => {
 };
 
 // Product Card Component
-const ProductCard = ({ product, onClick, isRecommended = false }) => {
+const ProductCard = ({ product, onClick, isRecommended = false, onAddToCart }) => {
+  const handleAddToCart = (e) => {
+    e.stopPropagation();
+    onAddToCart(product);
+  };
+
   return (
     <Card 
       className="product-card" 
@@ -147,7 +152,18 @@ const ProductCard = ({ product, onClick, isRecommended = false }) => {
       </CardHeader>
       <CardFooter className="product-footer">
         <div className="price-tag">{product.price.toFixed(2)} RON</div>
-        <Button className="view-details-btn" data-testid={`view-product-${product.id}`}>Vezi detalii</Button>
+        <div className="flex gap-2">
+          <Button 
+            className="add-to-cart-mini-btn" 
+            onClick={handleAddToCart}
+            data-testid={`add-to-cart-${product.id}`}
+          >
+            <ShoppingCart className="w-4 h-4" />
+          </Button>
+          <Button className="view-details-btn" data-testid={`view-product-${product.id}`}>
+            Detalii
+          </Button>
+        </div>
       </CardFooter>
     </Card>
   );
