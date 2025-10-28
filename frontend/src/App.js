@@ -596,6 +596,7 @@ const ProductDetails = ({ user, onLogout, cart, setCart }) => {
 // Main App Component
 function App() {
   const [user, setUser] = useState(null);
+  const [cart, setCart] = useState([]);
 
   const handleLogin = (userData) => {
     setUser(userData);
@@ -604,7 +605,9 @@ function App() {
 
   const handleLogout = () => {
     setUser(null);
+    setCart([]);
     localStorage.removeItem("user");
+    localStorage.removeItem("cart");
     toast.info("Te-ai deconectat cu succes");
   };
 
@@ -613,7 +616,20 @@ function App() {
     if (savedUser) {
       setUser(JSON.parse(savedUser));
     }
+    
+    const savedCart = localStorage.getItem("cart");
+    if (savedCart) {
+      setCart(JSON.parse(savedCart));
+    }
   }, []);
+
+  useEffect(() => {
+    if (cart.length > 0) {
+      localStorage.setItem("cart", JSON.stringify(cart));
+    } else {
+      localStorage.removeItem("cart");
+    }
+  }, [cart]);
 
   return (
     <div className="App">
@@ -629,13 +645,21 @@ function App() {
           <Route
             path="/dashboard"
             element={
-              user ? <Dashboard user={user} onLogout={handleLogout} /> : <Navigate to="/" />
+              user ? (
+                <Dashboard user={user} onLogout={handleLogout} cart={cart} setCart={setCart} />
+              ) : (
+                <Navigate to="/" />
+              )
             }
           />
           <Route
             path="/product/:id"
             element={
-              user ? <ProductDetails user={user} onLogout={handleLogout} /> : <Navigate to="/" />
+              user ? (
+                <ProductDetails user={user} onLogout={handleLogout} cart={cart} setCart={setCart} />
+              ) : (
+                <Navigate to="/" />
+              )
             }
           />
         </Routes>
