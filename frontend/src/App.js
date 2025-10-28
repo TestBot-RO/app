@@ -438,7 +438,7 @@ const Dashboard = ({ user, onLogout, cart, setCart }) => {
 };
 
 // Product Details Page
-const ProductDetails = ({ user, onLogout }) => {
+const ProductDetails = ({ user, onLogout, cart, setCart }) => {
   const navigate = useNavigate();
   const [product, setProduct] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -459,6 +459,26 @@ const ProductDetails = ({ user, onLogout }) => {
     } finally {
       setLoading(false);
     }
+  };
+
+  const addToCart = () => {
+    const existingItem = cart.find(item => item.id === product.id);
+    
+    if (existingItem) {
+      setCart(cart.map(item => 
+        item.id === product.id 
+          ? { ...item, quantity: item.quantity + 1 }
+          : item
+      ));
+      toast.success(`${product.name} - cantitate actualizată`);
+    } else {
+      setCart([...cart, { ...product, quantity: 1 }]);
+      toast.success(`${product.name} adăugat în coș`);
+    }
+  };
+
+  const getTotalItems = () => {
+    return cart.reduce((sum, item) => sum + item.quantity, 0);
   };
 
   if (loading) {
@@ -486,6 +506,17 @@ const ProductDetails = ({ user, onLogout }) => {
               <User className="user-icon" />
               <span className="user-name">{user.username}</span>
             </div>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => navigate("/dashboard")}
+              className="cart-btn"
+            >
+              <ShoppingCart className="w-4 h-4" />
+              {getTotalItems() > 0 && (
+                <Badge className="cart-badge">{getTotalItems()}</Badge>
+              )}
+            </Button>
             <Button
               variant="outline"
               size="sm"
@@ -546,7 +577,11 @@ const ProductDetails = ({ user, onLogout }) => {
 
             <div className="price-section">
               <div className="price-large" data-testid="product-price">{product.price.toFixed(2)} RON</div>
-              <Button className="add-to-cart-btn" data-testid="add-to-cart-button">
+              <Button 
+                className="add-to-cart-btn" 
+                onClick={addToCart}
+                data-testid="add-to-cart-button"
+              >
                 <ShoppingCart className="w-5 h-5" />
                 Adaugă în coș
               </Button>
