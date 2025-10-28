@@ -98,10 +98,10 @@ const LoginPage = ({ onLogin }) => {
             </form>
             <div className="demo-users">
               <p className="demo-title">Conturi demo:</p>
-              <div className="demo-list">
-                <Badge variant="outline">john_tech / pass123</Badge>
-                <Badge variant="outline">maria_smart / pass123</Badge>
-                <Badge variant="outline">alex_gamer / pass123</Badge>
+              <div className="demo-list" data-testid="demo-users-list">
+                <Badge variant="outline" data-testid="demo-user-1">john_tech / pass123</Badge>
+                <Badge variant="outline" data-testid="demo-user-2">maria_smart / pass123</Badge>
+                <Badge variant="outline" data-testid="demo-user-3">alex_gamer / pass123</Badge>
               </div>
             </div>
           </CardContent>
