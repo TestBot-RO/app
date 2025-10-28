@@ -585,6 +585,7 @@ h1, h2, h3, h4, h5, h6 {
   align-items: center;
   padding-top: 1rem;
   border-top: 1px solid rgba(148, 163, 184, 0.1);
+  gap: 0.75rem;
 }
 
 .price-tag {
@@ -593,14 +594,29 @@ h1, h2, h3, h4, h5, h6 {
   color: #0ea5e9;
 }
 
+.add-to-cart-mini-btn {
+  background: linear-gradient(135deg, #f59e0b 0%, #f97316 100%);
+  color: white;
+  border-radius: 9999px;
+  padding: 0.5rem;
+  transition: all 0.3s ease;
+  min-width: auto;
+}
+
+.add-to-cart-mini-btn:hover {
+  box-shadow: 0 8px 20px rgba(245, 158, 11, 0.4);
+  transform: translateY(-2px);
+}
+
 .view-details-btn {
   background: linear-gradient(135deg, #0ea5e9 0%, #06b6d4 100%);
   color: white;
   border-radius: 9999px;
-  padding: 0.5rem 1.25rem;
+  padding: 0.5rem 1rem;
   font-weight: 600;
   font-size: 0.875rem;
   transition: all 0.3s ease;
+  flex: 1;
 }
 
 .view-details-btn:hover {
