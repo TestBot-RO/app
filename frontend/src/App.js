@@ -170,12 +170,13 @@ const ProductCard = ({ product, onClick, isRecommended = false, onAddToCart }) =
 };
 
 // Dashboard Page
-const Dashboard = ({ user, onLogout }) => {
+const Dashboard = ({ user, onLogout, cart, setCart }) => {
   const navigate = useNavigate();
   const [recommendations, setRecommendations] = useState([]);
   const [allProducts, setAllProducts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [recommendationReason, setRecommendationReason] = useState("");
+  const [cartOpen, setCartOpen] = useState(false);
 
   useEffect(() => {
     fetchData();
@@ -205,6 +206,57 @@ const Dashboard = ({ user, onLogout }) => {
     navigate(`/product/${productId}`);
   };
 
+  const addToCart = (product) => {
+    const existingItem = cart.find(item => item.id === product.id);
+    
+    if (existingItem) {
+      setCart(cart.map(item => 
+        item.id === product.id 
+          ? { ...item, quantity: item.quantity + 1 }
+          : item
+      ));
+      toast.success(`${product.name} - cantitate actualizată`);
+    } else {
+      setCart([...cart, { ...product, quantity: 1 }]);
+      toast.success(`${product.name} adăugat în coș`);
+    }
+  };
+
+  const updateQuantity = (productId, delta) => {
+    setCart(cart.map(item => {
+      if (item.id === productId) {
+        const newQuantity = item.quantity + delta;
+        if (newQuantity <= 0) return null;
+        return { ...item, quantity: newQuantity };
+      }
+      return item;
+    }).filter(Boolean));
+  };
+
+  const removeFromCart = (productId) => {
+    setCart(cart.filter(item => item.id !== productId));
+    toast.info("Produs eliminat din coș");
+  };
+
+  const getTotalPrice = () => {
+    return cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+  };
+
+  const getTotalItems = () => {
+    return cart.reduce((sum, item) => sum + item.quantity, 0);
+  };
+
+  const handleCheckout = () => {
+    if (cart.length === 0) {
+      toast.error("Coșul este gol");
+      return;
+    }
+    
+    toast.success("Comandă procesată cu succes!");
+    setCart([]);
+    setCartOpen(false);
+  };
+
   if (loading) {
     return (
       <div className="loading-container">
@@ -228,6 +280,97 @@ const Dashboard = ({ user, onLogout }) => {
               <User className="user-icon" />
               <span className="user-name" data-testid="user-name">{user.username}</span>
             </div>
+            
+            {/* Shopping Cart Sheet */}
+            <Sheet open={cartOpen} onOpenChange={setCartOpen}>
+              <SheetTrigger asChild>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="cart-btn"
+                  data-testid="cart-button"
+                >
+                  <ShoppingCart className="w-4 h-4" />
+                  {getTotalItems() > 0 && (
+                    <Badge className="cart-badge" data-testid="cart-count">{getTotalItems()}</Badge>
+                  )}
+                </Button>
+              </SheetTrigger>
+              <SheetContent className="cart-sheet" data-testid="cart-sheet">
+                <SheetHeader>
+                  <SheetTitle>Coșul tău</SheetTitle>
+                  <SheetDescription>
+                    {cart.length} produse în coș
+                  </SheetDescription>
+                </SheetHeader>
+                
+                <div className="cart-items" data-testid="cart-items">
+                  {cart.length === 0 ? (
+                    <div className="empty-cart">
+                      <ShoppingCart className="empty-cart-icon" />
+                      <p>Coșul este gol</p>
+                    </div>
+                  ) : (
+                    cart.map(item => (
+                      <div key={item.id} className="cart-item" data-testid={`cart-item-${item.id}`}>
+                        <img src={item.image_url} alt={item.name} className="cart-item-image" />
+                        <div className="cart-item-info">
+                          <h4 className="cart-item-name">{item.name}</h4>
+                          <p className="cart-item-price">{item.price.toFixed(2)} RON</p>
+                          <div className="cart-item-quantity">
+                            <Button
+                              size="sm"
+                              variant="outline"
+                              onClick={() => updateQuantity(item.id, -1)}
+                              data-testid={`decrease-${item.id}`}
+                            >
+                              <Minus className="w-3 h-3" />
+                            </Button>
+                            <span data-testid={`quantity-${item.id}`}>{item.quantity}</span>
+                            <Button
+                              size="sm"
+                              variant="outline"
+                              onClick={() => updateQuantity(item.id, 1)}
+                              data-testid={`increase-${item.id}`}
+                            >
+                              <Plus className="w-3 h-3" />
+                            </Button>
+                          </div>
+                        </div>
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => removeFromCart(item.id)}
+                          className="cart-item-remove"
+                          data-testid={`remove-${item.id}`}
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </Button>
+                      </div>
+                    ))
+                  )}
+                </div>
+
+                {cart.length > 0 && (
+                  <SheetFooter className="cart-footer">
+                    <div className="cart-total">
+                      <span>Total:</span>
+                      <span className="cart-total-price" data-testid="cart-total">
+                        {getTotalPrice().toFixed(2)} RON
+                      </span>
+                    </div>
+                    <Button 
+                      className="checkout-btn" 
+                      onClick={handleCheckout}
+                      data-testid="checkout-button"
+                    >
+                      Finalizează comanda
+                    </Button>
+                  </SheetFooter>
+                )}
+              </SheetContent>
+            </Sheet>
+
             <Button
               variant="outline"
               size="sm"
@@ -262,6 +405,7 @@ const Dashboard = ({ user, onLogout }) => {
                     key={product.id}
                     product={product}
                     onClick={() => handleProductClick(product.id)}
+                    onAddToCart={addToCart}
                     isRecommended={true}
                   />
                 ))}
@@ -281,6 +425,7 @@ const Dashboard = ({ user, onLogout }) => {
                     key={product.id}
                     product={product}
                     onClick={() => handleProductClick(product.id)}
+                    onAddToCart={addToCart}
                   />
                 ))}
               </div>
